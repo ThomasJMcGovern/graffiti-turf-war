@@ -10,7 +10,7 @@ I built a multiplayer game about tagging rooftops and making it home. Your crew 
 
 I made a [practice wall](https://thomasjmcgovern.github.io/graffiti-turf-war/) so you can try that part of the game with a friend on one device. Each stroke stays wet for 12 seconds. This repository contains just the standalone practice wall.
 
-Choose **Watch undo** for a four-second replay. Or try it together on one device.
+Choose **Watch undo** for a four-second replay, or try this on the wall.
 
 1. Pick **Fangs** and draw a pink line.
 2. Switch to **Spooks** and draw a blue line across it.
@@ -25,7 +25,9 @@ A screenshot taken before the pink stroke would also erase the blue line. Saving
 
 In [the wall model](./wall.mjs), I keep a dry base and a short, ordered list of wet strokes. A stroke records the cells it touched in a set. Undo removes one stroke and replays the rest over the base. Once paint dries, it becomes part of the base.
 
-A rebuild costs one copy of the 180 × 84 wall plus a pass over the cells in the remaining wet strokes. That’s a reasonable trade at this size. For a larger wall I’d track which tiles changed and replay only strokes that touched those tiles.
+A rebuild copies the wall once and visits each cell in the remaining wet strokes. That’s a reasonable trade at this size. For a larger wall I’d track which tiles changed and replay only strokes that touched those tiles.
+
+I drew the [two tags](./mural.mjs) on a 240 × 112 grid. On a phone in portrait, the wall starts with 48 extra rows so there’s more room to paint. The grid stays the same when you turn your phone.
 
 The [replay](./app.mjs) uses the same brush and undo rules on a separate board. Your painting is local to this tab and disappears on reload.
 

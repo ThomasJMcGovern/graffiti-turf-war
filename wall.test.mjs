@@ -13,11 +13,11 @@ test('undoing the lower stroke does not erase the crossing or resurrect on the n
   const wall = new Wall(5, 1);
   line(wall, FANGS, 0, 3, 1);
   line(wall, SPOOKS, 2, 4, 2);
-  assert.deepEqual([...wall.pixels], [1,1,2,2,2]);
+  assert.deepEqual([...wall.pixels], [1, 1, 2, 2, 2]);
   assert.equal(wall.undo(FANGS, 3), true);
-  assert.deepEqual([...wall.pixels], [0,0,2,2,2]);
+  assert.deepEqual([...wall.pixels], [0, 0, 2, 2, 2]);
   assert.equal(wall.undo(SPOOKS, 4), true);
-  assert.deepEqual([...wall.pixels], [0,0,0,0,0]);
+  assert.deepEqual([...wall.pixels], [0, 0, 0, 0, 0]);
 });
 
 test('upper undo reveals the lower stroke even after it dried', () => {
@@ -28,7 +28,7 @@ test('upper undo reveals the lower stroke even after it dried', () => {
   assert.equal(wall.undo(FANGS, WET_MS), false);
   assert.deepEqual(wall.pixels, before);
   assert.equal(wall.undo(SPOOKS, WET_MS), true);
-  assert.deepEqual([...wall.pixels], [1,1,0]);
+  assert.deepEqual([...wall.pixels], [1, 1, 0]);
   assert.equal(wall.wet.length, 0);
 });
 
@@ -48,9 +48,9 @@ test('undo removes just the latest mark for one crew at a time', () => {
   line(wall, SPOOKS, 1, 3, 100);
   line(wall, FANGS, 2, 4, 200);
   wall.undo(FANGS, 300);
-  assert.deepEqual([...wall.pixels], [1,2,2,2,0]);
+  assert.deepEqual([...wall.pixels], [1, 2, 2, 2, 0]);
   wall.undo(FANGS, 400);
-  assert.deepEqual([...wall.pixels], [0,2,2,2,0]);
+  assert.deepEqual([...wall.pixels], [0, 2, 2, 2, 0]);
   assert.deepEqual(wall.score(), [2, 0, 3]);
 });
 
@@ -60,37 +60,62 @@ test('round brush clips at edges, revisiting the same cells counts once', () => 
   wall.move(0, 0);
   wall.end(0);
   assert.equal(wall.wet[0].cells.size, 3);
-  assert.deepEqual(wall.score(), [15,0,3]);
+  assert.deepEqual(wall.score(), [15, 0, 3]);
   assert.equal(wall.pixels[5], 0);
 });
 
 test('fast diagonal strokes are continuous and an active stroke cannot be undone mid-drag', () => {
-  const wall = new Wall(8,8);
+  const wall = new Wall(8, 8);
   line(wall, FANGS, 0, 7, 0);
   wall.begin(FANGS, 0, 7, 7);
-  wall.move(0,0);
+  wall.move(0, 0);
   assert.equal(wall.undo(FANGS, 1), false);
   wall.end(1);
-  for (let i = 0; i < 8; i++) assert.equal(wall.pixels[9*i], FANGS);
-  assert.deepEqual(wall.score(), [49,15,0]);
+  for (let i = 0; i < 8; i++) assert.equal(wall.pixels[9 * i], FANGS);
+  assert.deepEqual(wall.score(), [49, 15, 0]);
 });
 
-test('the handoff at the center of the opening mural can be replayed without changing the original', () => {
-  const original = mural();
-  const first = new Wall(WIDTH, HEIGHT, original);
-  const second = new Wall(WIDTH, HEIGHT, original);
-  first.begin(FANGS,5,58,65);
-  first.move(121,18);
-  first.end(900);
-  first.begin(SPOOKS,5,58,18);
-  first.move(121,65);
-  first.end(2800);
-  const center = WIDTH * 42 + 90;
-  assert.equal(first.pixels[center], SPOOKS);
-  assert.equal(first.undo(FANGS,3800), true);
-  assert.equal(first.pixels[center], SPOOKS);
-  assert.equal(first.pixels[WIDTH * 65 + 58], original[WIDTH * 65 + 58]);
-  assert.deepEqual(second.pixels, mural());
-  first.undo(SPOOKS,3900);
-  assert.deepEqual(first.pixels, original);
+for (const height of [HEIGHT, 160]) {
+  test('the opening tags are playable on a ' + WIDTH + ' × ' + height + ' rooftop', () => {
+    const { owners, colors, bricks } = mural(height);
+    assert.equal(owners.length, WIDTH * height);
+    assert.equal(colors.length, owners.length);
+    assert.equal(bricks.length, owners.length);
+    assert.deepEqual(mural(height).colors, colors);
+    const first = new Wall(WIDTH, height);
+    const originalScore = first.score(owners);
+    assert.ok(originalScore[FANGS] > 0);
+    assert.equal(originalScore[FANGS], originalScore[SPOOKS]);
+    assert.equal(
+      originalScore.reduce((sum, value) => sum + value),
+      WIDTH * height
+    );
+    assert.deepEqual(first.score(), [WIDTH * height, 0, 0]);
+    const y = height / 2;
+    first.begin(FANGS, 7, 80, y + 31);
+    first.move(160, y - 31);
+    first.end(900);
+    first.begin(SPOOKS, 7, 80, y - 31);
+    first.move(160, y + 31);
+    first.end(2800);
+    const center = WIDTH * y + 120;
+    assert.equal(first.pixels[center], SPOOKS);
+    const blue = first.score(owners)[SPOOKS];
+    assert.equal(first.undo(FANGS, 3800), true);
+    assert.equal(first.pixels[center], SPOOKS);
+    assert.ok(first.score(owners)[SPOOKS] >= blue);
+    first.undo(SPOOKS, 3900);
+    assert.deepEqual(first.score(owners), originalScore);
+    assert.deepEqual(first.pixels, new Uint8Array(owners.length));
+  });
+}
+
+test('painting over a tag counts the visible top color, undo reveals the tag', () => {
+  const wall = new Wall(3, 1);
+  const undercoat = Uint8Array.of(FANGS, SPOOKS, 0);
+  line(wall, FANGS, 0, 2, 1);
+  assert.deepEqual(wall.score(undercoat), [0, 3, 0]);
+  wall.undo(FANGS, 2);
+  assert.deepEqual(wall.score(undercoat), [1, 1, 1]);
+  assert.deepEqual([...undercoat], [FANGS, SPOOKS, 0]);
 });

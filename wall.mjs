@@ -1,6 +1,7 @@
 // A stroke stays reversible for 12 seconds after the brush lifts.
 export const WET_MS = 12_000;
-export const FANGS = 1, SPOOKS = 2;
+export const FANGS = 1,
+  SPOOKS = 2;
 
 export class Wall {
   constructor(width, height, mural = new Uint8Array(width * height)) {
@@ -37,12 +38,13 @@ export class Wall {
     const { x: x0, y: y0, radius, crew } = stroke;
     const steps = Math.max(1, Math.abs(x - x0), Math.abs(y - y0));
     for (let i = 1; i <= steps; i++) {
-      const cx = Math.round(x0 + (x - x0) * i / steps);
-      const cy = Math.round(y0 + (y - y0) * i / steps);
+      const cx = Math.round(x0 + ((x - x0) * i) / steps);
+      const cy = Math.round(y0 + ((y - y0) * i) / steps);
       for (let dy = -radius; dy <= radius; dy++) {
         for (let dx = -radius; dx <= radius; dx++) {
           if (dx * dx + dy * dy > radius * radius) continue;
-          const u = cx + dx, v = cy + dy;
+          const u = cx + dx,
+            v = cy + dy;
           if (u < 0 || v < 0 || u >= this.width || v >= this.height) continue;
           const idx = v * this.width + u;
           stroke.cells.add(idx);
@@ -62,7 +64,7 @@ export class Wall {
 
   latest(crew, now) {
     this.dry(now);
-    return this.wet.findLast(s => s.crew === crew);
+    return this.wet.findLast((s) => s.crew === crew);
   }
 
   undo(crew, now) {
@@ -77,9 +79,9 @@ export class Wall {
     return true;
   }
 
-  score() {
+  score(undercoat) {
     const totals = [0, 0, 0];
-    for (const value of this.pixels) totals[value]++;
+    for (let i = 0; i < this.pixels.length; i++) totals[this.pixels[i] || undercoat?.[i] || 0]++;
     return totals;
   }
 }
