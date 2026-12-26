@@ -1,14 +1,14 @@
 # Graffiti Turf War
 
-[Play the local demo](https://thomasjmcgovern.github.io/graffiti-turf-war/) · [Read the full project story](https://teejmcgovern.com/work/graffiti-turf-war)
+**[Play the multiplayer game](https://graffiti-turf-war-production.up.railway.app/)** · [Try the practice wall](https://thomasjmcgovern.github.io/graffiti-turf-war/) · [Project story](https://teejmcgovern.com/work/graffiti-turf-war)
 
-If I undo my paint after you’ve painted over it, what should happen to yours?
+[![Graffiti Turf War. Play the full game.](https://teejmcgovern.com/reels/projects/graffiti-turf-war.webp)](https://graffiti-turf-war-production.up.railway.app/)
 
-I built this two-player demo to make that question playable. It isolates one rule from my multiplayer game. Two crews take turns in the same browser, and every pixel belongs to whoever painted it last.
+I built a multiplayer game about tagging rooftops and making it home. Your crew keeps the paint if you reach the warehouse. Get knocked out on the way back and your wet paint disappears.
 
-[![The opening mural. A pink pixel cat faces a blue ghost across a lightning bolt.](https://thomasjmcgovern.github.io/graffiti-turf-war/wall.svg)](https://thomasjmcgovern.github.io/graffiti-turf-war/)
+## What if someone painted over my tag?
 
-## Try it
+I made a [practice wall](https://thomasjmcgovern.github.io/graffiti-turf-war/) so you can try that part of the game with a friend on one device. Each stroke stays wet for 12 seconds. This repository contains just the standalone practice wall.
 
 Choose **Watch undo** for a four-second replay. Or try it together on one device.
 
